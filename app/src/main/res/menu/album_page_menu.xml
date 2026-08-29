@@ -2,6 +2,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_add_album_to_queue"
+        android:title="@string/album_bottom_sheet_add_to_queue"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_download_album"
         android:icon="@drawable/ic_file_download"
         android:title="@string/menu_download_all_button"

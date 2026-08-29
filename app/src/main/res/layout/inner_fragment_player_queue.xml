@@ -20,6 +20,15 @@
                 android:paddingTop="8dp"
                 android:paddingBottom="@dimen/global_padding_bottom">
 
+                <TextView
+                    android:id="@+id/player_clean_queue_button_top"
+                    style="@style/TitleMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:layout_marginBottom="16dp"
+                    android:text="@string/player_queue_clean_all_button"/>
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/player_queue_recycler_view"
                     android:layout_width="match_parent"
@@ -49,4 +58,3 @@
         app:layout_behavior="com.google.android.material.behavior.HideBottomViewOnScrollBehavior"
         app:srcCompat="@drawable/ic_shuffle" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
-

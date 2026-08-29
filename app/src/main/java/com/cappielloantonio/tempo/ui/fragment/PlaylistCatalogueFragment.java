@@ -1,6 +1,7 @@
 package com.cappielloantonio.tempo.ui.fragment;
 
 import android.annotation.SuppressLint;
+import android.content.ComponentName;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -20,17 +21,23 @@ import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.session.MediaBrowser;
+import androidx.media3.session.SessionToken;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.databinding.FragmentPlaylistCatalogueBinding;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
+import com.cappielloantonio.tempo.service.MediaManager;
+import com.cappielloantonio.tempo.service.MediaService;
+import com.cappielloantonio.tempo.subsonic.models.Playlist;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.adapter.PlaylistHorizontalAdapter;
 import com.cappielloantonio.tempo.ui.dialog.PlaylistEditorDialog;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.viewmodel.PlaylistCatalogueViewModel;
+import com.google.common.util.concurrent.ListenableFuture;
 
 @UnstableApi
 public class PlaylistCatalogueFragment extends Fragment implements ClickCallback {
@@ -39,6 +46,7 @@ public class PlaylistCatalogueFragment extends Fragment implements ClickCallback
     private PlaylistCatalogueViewModel playlistCatalogueViewModel;
 
     private PlaylistHorizontalAdapter playlistHorizontalAdapter;
+    private ListenableFuture<MediaBrowser> mediaBrowserListenableFuture;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -59,6 +67,18 @@ public class PlaylistCatalogueFragment extends Fragment implements ClickCallback
         initPlaylistCatalogueView();
 
         return view;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        initializeMediaBrowser();
+    }
+
+    @Override
+    public void onStop() {
+        releaseMediaBrowser();
+        super.onStop();
     }
 
     @Override
@@ -87,7 +107,6 @@ public class PlaylistCatalogueFragment extends Fragment implements ClickCallback
             hideKeyboard(v);
             activity.navController.navigateUp();
         });
-
 
         bind.appBarLayout.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
             if ((bind.albumInfoSector.getHeight() + verticalOffset) < (2 * ViewCompat.getMinimumHeight(bind.toolbar))) {
@@ -169,6 +188,23 @@ public class PlaylistCatalogueFragment extends Fragment implements ClickCallback
         popup.show();
     }
 
+    private void initializeMediaBrowser() {
+        mediaBrowserListenableFuture = new MediaBrowser.Builder(requireContext(), new SessionToken(requireContext(), new ComponentName(requireContext(), MediaService.class))).buildAsync();
+    }
+
+    private void releaseMediaBrowser() {
+        if (mediaBrowserListenableFuture != null) {
+            MediaBrowser.releaseFuture(mediaBrowserListenableFuture);
+        }
+    }
+
+    private void editPlaylist(Bundle bundle) {
+        PlaylistEditorDialog dialog = new PlaylistEditorDialog(null);
+        dialog.setArguments(bundle);
+        dialog.show(activity.getSupportFragmentManager(), null);
+        hideKeyboard(requireView());
+    }
+
     @Override
     public void onPlaylistClick(Bundle bundle) {
         bundle.putBoolean("is_offline", false);
@@ -178,9 +214,33 @@ public class PlaylistCatalogueFragment extends Fragment implements ClickCallback
 
     @Override
     public void onPlaylistLongClick(Bundle bundle) {
-        PlaylistEditorDialog dialog = new PlaylistEditorDialog(null);
-        dialog.setArguments(bundle);
-        dialog.show(activity.getSupportFragmentManager(), null);
-        hideKeyboard(requireView());
+        editPlaylist(bundle);
+    }
+
+    @Override
+    public void onPlaylistMoreClick(View view, Bundle bundle) {
+        PopupMenu popup = new PopupMenu(requireContext(), view);
+        popup.getMenuInflater().inflate(R.menu.playlist_item_popup_menu, popup.getMenu());
+
+        popup.setOnMenuItemClickListener(menuItem -> {
+            if (menuItem.getItemId() == R.id.menu_playlist_add_to_queue) {
+                Playlist playlist = bundle.getParcelable(Constants.PLAYLIST_OBJECT);
+                if (playlist != null) {
+                    playlistCatalogueViewModel.getPlaylistSongs(playlist.getId()).observe(getViewLifecycleOwner(), songs -> {
+                        if (songs != null && !songs.isEmpty() && mediaBrowserListenableFuture != null) {
+                            MediaManager.enqueue(mediaBrowserListenableFuture, songs, false);
+                        }
+                    });
+                }
+                return true;
+            } else if (menuItem.getItemId() == R.id.menu_playlist_edit) {
+                editPlaylist(bundle);
+                return true;
+            }
+
+            return false;
+        });
+
+        popup.show();
     }
 }

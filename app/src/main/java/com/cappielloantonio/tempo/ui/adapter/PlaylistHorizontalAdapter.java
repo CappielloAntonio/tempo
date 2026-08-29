@@ -47,7 +47,6 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
 
             FilterResults results = new FilterResults();
             results.values = filteredList;
-
             return results;
         }
 
@@ -115,24 +114,26 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
 
             itemView.setOnClickListener(v -> onClick());
             itemView.setOnLongClickListener(v -> onLongClick());
+            item.playlistMoreButton.setOnClickListener(v -> onMoreClick());
+        }
 
-            item.playlistMoreButton.setOnClickListener(v -> onLongClick());
+        private Bundle getPlaylistBundle() {
+            Bundle bundle = new Bundle();
+            bundle.putParcelable(Constants.PLAYLIST_OBJECT, playlists.get(getBindingAdapterPosition()));
+            return bundle;
         }
 
         public void onClick() {
-            Bundle bundle = new Bundle();
-            bundle.putParcelable(Constants.PLAYLIST_OBJECT, playlists.get(getBindingAdapterPosition()));
-
-            click.onPlaylistClick(bundle);
+            click.onPlaylistClick(getPlaylistBundle());
         }
 
         public boolean onLongClick() {
-            Bundle bundle = new Bundle();
-            bundle.putParcelable(Constants.PLAYLIST_OBJECT, playlists.get(getBindingAdapterPosition()));
-
-            click.onPlaylistLongClick(bundle);
-
+            click.onPlaylistLongClick(getPlaylistBundle());
             return true;
+        }
+
+        public void onMoreClick() {
+            click.onPlaylistMoreClick(item.playlistMoreButton, getPlaylistBundle());
         }
     }
 

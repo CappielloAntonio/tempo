@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.cappielloantonio.tempo.repository.PlaylistRepository;
+import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.subsonic.models.Playlist;
 
 import java.util.List;
@@ -32,6 +33,10 @@ public class PlaylistCatalogueViewModel extends AndroidViewModel {
         }
 
         return playlistList;
+    }
+
+    public LiveData<List<Child>> getPlaylistSongs(String playlistId) {
+        return playlistRepository.getPlaylistSongs(playlistId);
     }
 
     public void setType(String type) {

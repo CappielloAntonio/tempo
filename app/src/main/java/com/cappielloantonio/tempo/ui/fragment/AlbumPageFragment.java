@@ -102,7 +102,14 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_download_album) {
+        if (item.getItemId() == R.id.action_add_album_to_queue) {
+            albumPageViewModel.getAlbumSongLiveList().observe(getViewLifecycleOwner(), songs -> {
+                if (isVisible() && getActivity() != null && songs != null && !songs.isEmpty()) {
+                    MediaManager.enqueue(mediaBrowserListenableFuture, songs, false);
+                }
+            });
+            return true;
+        } else if (item.getItemId() == R.id.action_download_album) {
             albumPageViewModel.getAlbumSongLiveList().observe(getViewLifecycleOwner(), songs -> {
                 DownloadUtil.getDownloadTracker(requireContext()).download(MappingUtil.mapDownloads(songs), songs.stream().map(Download::new).collect(Collectors.toList()));
             });

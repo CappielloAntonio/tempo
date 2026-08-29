@@ -15,6 +15,7 @@ import com.cappielloantonio.tempo.repository.GenreRepository;
 import com.cappielloantonio.tempo.repository.PlaylistRepository;
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3;
 import com.cappielloantonio.tempo.subsonic.models.ArtistID3;
+import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.subsonic.models.Genre;
 import com.cappielloantonio.tempo.subsonic.models.Indexes;
 import com.cappielloantonio.tempo.subsonic.models.MusicFolder;
@@ -94,6 +95,10 @@ public class LibraryViewModel extends AndroidViewModel {
         }
 
         return playlistSample;
+    }
+
+    public LiveData<List<Child>> getPlaylistSongs(String playlistId) {
+        return playlistRepository.getPlaylistSongs(playlistId);
     }
 
     public void refreshAlbumSample(LifecycleOwner owner) {

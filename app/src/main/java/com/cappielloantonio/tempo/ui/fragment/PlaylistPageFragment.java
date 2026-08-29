@@ -125,7 +125,14 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_download_playlist) {
+        if (item.getItemId() == R.id.action_add_playlist_to_queue) {
+            playlistPageViewModel.getPlaylistSongLiveList().observe(getViewLifecycleOwner(), songs -> {
+                if (isVisible() && getActivity() != null && songs != null && !songs.isEmpty()) {
+                    MediaManager.enqueue(mediaBrowserListenableFuture, songs, false);
+                }
+            });
+            return true;
+        } else if (item.getItemId() == R.id.action_download_playlist) {
             playlistPageViewModel.getPlaylistSongLiveList().observe(getViewLifecycleOwner(), songs -> {
                 if (isVisible() && getActivity() != null) {
                     DownloadUtil.getDownloadTracker(requireContext()).download(

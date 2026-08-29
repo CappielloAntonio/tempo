@@ -199,13 +199,16 @@ public class PlayerQueueFragment extends Fragment implements ClickCallback {
     }
 
     private void initCleanButton(MediaBrowser mediaBrowser) {
-        bind.playerCleanQueueButton.setOnClickListener(view -> {
+        View.OnClickListener cleanQueueListener = view -> {
             int startPosition = mediaBrowser.getCurrentMediaItemIndex() + 1;
             int endPosition = playerSongQueueAdapter.getItems().size();
 
             MediaManager.removeRange(mediaBrowserListenableFuture, playerSongQueueAdapter.getItems(), startPosition, endPosition);
             bind.playerQueueRecyclerView.getAdapter().notifyItemRangeRemoved(startPosition, endPosition);
-        });
+        };
+
+        bind.playerCleanQueueButtonTop.setOnClickListener(cleanQueueListener);
+        bind.playerCleanQueueButton.setOnClickListener(cleanQueueListener);
     }
 
     private void updateNowPlayingItem() {

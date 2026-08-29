@@ -8,6 +8,7 @@ import java.util.*
 class PlayQueue {
     @SerializedName("entry")
     var entries: List<Child>? = null
+        get() = field ?: emptyList()
     var current: String? = null
     var position: Long? = null
     var username: String? = null

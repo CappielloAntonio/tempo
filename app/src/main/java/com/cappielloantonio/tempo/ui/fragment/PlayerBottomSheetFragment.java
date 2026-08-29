@@ -26,6 +26,7 @@ import com.cappielloantonio.tempo.databinding.FragmentPlayerBottomSheetBinding;
 import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.service.MediaManager;
 import com.cappielloantonio.tempo.service.MediaService;
+import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.subsonic.models.PlayQueue;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.fragment.pager.PlayerControllerVerticalPager;
@@ -37,6 +38,7 @@ import com.google.android.material.elevation.SurfaceColors;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -280,13 +282,14 @@ public class PlayerBottomSheetFragment extends Fragment {
 
                     if (bind == null) return;
 
-                    if (playQueue != null && !playQueue.getEntries().isEmpty()) {
-                        int index = IntStream.range(0, playQueue.getEntries().size()).filter(ix -> playQueue.getEntries().get(ix).getId().equals(playQueue.getCurrent())).findFirst().orElse(-1);
+                    List<Child> entries = playQueue != null ? playQueue.getEntries() : null;
+                    if (entries != null && !entries.isEmpty()) {
+                        int index = IntStream.range(0, entries.size()).filter(ix -> entries.get(ix).getId().equals(playQueue.getCurrent())).findFirst().orElse(-1);
 
                         if (index != -1) {
                             bind.playerHeaderLayout.playerHeaderBookmarkMediaButton.setVisibility(View.VISIBLE);
                             bind.playerHeaderLayout.playerHeaderBookmarkMediaButton.setOnClickListener(v -> {
-                                MediaManager.startQueue(mediaBrowserListenableFuture, playQueue.getEntries(), index);
+                                MediaManager.startQueue(mediaBrowserListenableFuture, entries, index);
                                 bind.playerHeaderLayout.playerHeaderBookmarkMediaButton.setVisibility(View.GONE);
                             });
                         }

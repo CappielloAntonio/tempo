@@ -1,5 +1,6 @@
 package com.cappielloantonio.tempo.ui.fragment;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -125,12 +126,17 @@ public class LoginFragment extends Fragment implements ClickCallback {
             public void onError(Exception exception) {
                 Preferences.switchInUseServerAddress();
                 resetServerPreference();
-                Toast.makeText(requireContext(), exception.getMessage(), Toast.LENGTH_SHORT).show();
+                Context context = getContext();
+                if (context != null) {
+                    Toast.makeText(context, exception.getMessage(), Toast.LENGTH_SHORT).show();
+                }
             }
 
             @Override
             public void onSuccess(String password, String token, String salt) {
-                activity.goFromLogin();
+                if (isAdded() && activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                    activity.goFromLogin();
+                }
             }
         });
     }
